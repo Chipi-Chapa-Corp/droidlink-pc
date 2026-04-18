@@ -3,13 +3,15 @@ PYTHON := $(VENV)/bin/python
 
 .DEFAULT_GOAL := help
 
-.PHONY: help venv start check clean
+.PHONY: help venv start check smoke test clean
 
 help:
 	@printf "Commands:\n"
 	@printf "  make venv   Create .venv and open an activated shell\n"
 	@printf "  make start  Start the GTK app\n"
 	@printf "  make check  Run a Python syntax check\n"
+	@printf "  make smoke  Run syntax and smoke checks\n"
+	@printf "  make test   Alias for make smoke\n"
 	@printf "  make clean  Remove generated Python cache files\n"
 
 $(PYTHON):
@@ -24,7 +26,12 @@ start: $(PYTHON)
 	$(PYTHON) -m src.main
 
 check:
-	python3 -m py_compile main.py src/main.py
+	python3 -m py_compile main.py src/main.py src/components/*.py src/utils/*.py tests/smoke.py
+
+smoke: check
+	python3 tests/smoke.py
+
+test: smoke
 
 clean:
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
